@@ -4,8 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Scanner;
-
-//TODO: arrumar maior e menor
+import java.util.stream.IntStream;
 
 public class Main {
     static Scanner sc = new Scanner(System.in);
@@ -84,22 +83,17 @@ public class Main {
         isNumsEmpty();
 
         System.out.println("========== Listar ==========");
-        for (Numero n : nums) {
-            System.out.println(n);
-        }
+        nums.forEach(System.out::println);
     }
 
     public static void showPairNums() {
         isNumsEmpty();
-        boolean found = false;
+        boolean found = nums.stream()
+                .anyMatch(n -> n.getNum() % 2 == 0);
 
         System.out.println("========== Listar Pares ==========");
-        for (Numero n : nums) {
-            if (n.getNum() % 2 == 0) {
-                System.out.println(n);
-                found = true;
-            }
-        }
+        nums.stream().filter(n -> n.getNum() % 2 == 0).forEach(System.out::println);
+
 
         if (!found) {
             throw new RuntimeException("nenhum número par");
@@ -108,15 +102,10 @@ public class Main {
 
     public static void showOddNums() {
         isNumsEmpty();
-        boolean found = false;
+        boolean found = nums.stream().anyMatch(n -> n.getNum() % 2 != 0);
 
         System.out.println("========== Listar Ímpares ==========");
-        for (Numero n : nums) {
-            if (n.getNum() % 2 != 0) {
-                System.out.println(n);
-                found = true;
-            }
-        }
+        nums.stream().filter(n -> n.getNum() % 2 != 0).forEach(System.out::println);
 
         if (!found) {
             throw new RuntimeException("Não foi encontrado nenhum número ímpar");
@@ -131,21 +120,13 @@ public class Main {
         int num = sc.nextInt();
         sc.nextLine(); // Limpar Buffer
 
-        int index = -1;
+        int index = IntStream.range(0, nums.size())
+                .filter(i -> nums.get(i).getNum() == num)
+                .findFirst()
+                .orElse(-1);
 
-        for (int i = 0; i < nums.size(); i++) {
-            if (nums.get(i).getNum() == num) {
-                index = i;
-            }
-        }
-
-        if (index != -1) { // Verifica se encontrou
-            return index;
-        } else if (index == -1) {
-            throw new RuntimeException("Número não encontrado");
-        }
-
-        throw new RuntimeException("Número não encontrado.");
+        if (index == -1) throw new RuntimeException("Número não encontrado");
+        return index;
     }
 
     public static void updateNum() {
@@ -181,32 +162,16 @@ public class Main {
 
     public static void showAverage() {
         isNumsEmpty();
-        int total = 0;
 
-        for (Numero n : nums) {
-            total += n.getNum();
-        }
-
-        double media = (double) total / nums.size();
+        double media = nums.stream().mapToInt(Numero::getNum).average().getAsDouble();
 
         System.out.printf("\nA média de números é: %.2f%n", media);
     }
 
     public static void showHighestLowestNum() {
-        int highestNum = nums.get(0).getNum();
-        int lowestNum = nums.get(0).getNum();
-
-        for (int i = 1; i < nums.size(); i++) {
-            int atual = nums.get(i).getNum();
-
-            if (atual > highestNum) {
-                highestNum = atual;
-            }
-
-            if (atual < lowestNum) {
-                lowestNum = atual;
-            }
-        }
+        isNumsEmpty();
+        int highestNum = nums.stream().mapToInt(Numero::getNum).max().getAsInt();
+        int lowestNum = nums.stream().mapToInt(Numero::getNum).min().getAsInt();
 
         System.out.printf("""
                 Número mínimo: %d
@@ -215,8 +180,6 @@ public class Main {
     }
 
     public static void sortList() {
-        boolean isSorted = false;
-
         System.out.println("""
                 Deseja ordenar a lista em:
                 [1] - Crescente
